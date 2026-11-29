@@ -12,7 +12,7 @@
 - **Localized Recyclability & Scrap Valuation:** Maps classified materials to a deterministic table of Philippine baseline junk-shop prices (PHP/kg) so pricing is consistent and never hallucinated by the LLM.
 - **Visual Upcycling Cards:** Generates three difficulty-varied DIY projects complete with tools, materials, safety-aware steps, and representative reference photos fetched concurrently across a multi-provider image fallback chain.
 - **Cached Scan History:** Persists complete AI payloads as JSON so users can revisit past scans and guides instantly with zero redundant API calls.
-- **User Accounts, Profiles & Themes:** Full authentication flow, validated avatar uploads, and persistent Light/Dark mode preferences.
+- **User Accounts, Profiles & Themes:** Full authentication flow, validated avatar uploads, and persistent Light/Dark mode preferences. Profile first and last names are also retained for a planned social feature where users can share scan histories and photos of their completed crafts with fellow users; that sharing feature is not implemented yet.
 
 ---
 

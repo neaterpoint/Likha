@@ -7,6 +7,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from apps.profile.models import Profile
+
 from .models import ScanAttempt, ScanHistory
 from .services import gemini
 from .services.gemini import Classification, Ideas, Project
@@ -293,6 +295,28 @@ class PageRenderTests(TestCase):
         self.assertContains(self.client.get(reverse("home:scan")), 'href="/scan/" class="active"')
         self.assertContains(self.client.get(reverse("home:history")), 'href="/history/" class="active"')
 
+    def test_home_greeting_uses_profile_first_name(self):
+        user = User.objects.get(username="vince")
+        Profile.objects.create(user=user, first_name="Vince", last_name="Santos")
+
+        response = self.client.get(reverse("home:home"))
+
+        self.assertContains(response, "Hi, Vince")
+        self.assertNotContains(response, "Hi, vince")
+
+    def test_home_greeting_falls_back_to_username_without_profile(self):
+        response = self.client.get(reverse("home:home"))
+
+        self.assertContains(response, "Hi, vince")
+
+    def test_home_greeting_falls_back_to_username_for_blank_profile_first_name(self):
+        user = User.objects.get(username="vince")
+        Profile.objects.create(user=user, first_name="", last_name="Santos")
+
+        response = self.client.get(reverse("home:home"))
+
+        self.assertContains(response, "Hi, vince")
+
 
 class ScanActivityReportTests(TestCase):
     def test_staff_report_shows_join_and_subquery_results_and_sql(self):
@@ -317,7 +341,13 @@ class ScanActivityReportTests(TestCase):
         join_sql = str(response.context["joined_scans_sql"])
         subquery_sql = str(response.context["accounts_with_scans_sql"])
         self.assertIn("JOIN", join_sql.upper())
+        self.assertIn('"auth_user"."username"', join_sql)
+        self.assertNotIn('"auth_user"."password"', join_sql)
+        self.assertNotIn('"scan_history"."cached_api_data"', join_sql)
         self.assertIn("SELECT", subquery_sql.upper())
+        self.assertIn('"auth_user"."username"', subquery_sql)
+        self.assertNotIn('"auth_user"."password"', subquery_sql)
+        self.assertNotIn('"auth_user"."date_joined"', subquery_sql)
         self.assertIn(" IN (", subquery_sql.upper())
         self.assertContains(response, "Show generated JOIN SQL")
         self.assertContains(response, "Show generated SUBQUERY SQL")

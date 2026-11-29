@@ -28,7 +28,7 @@
     <main class="page">
         <div class="welcome-card">
             <p class="eyebrow">Welcome back</p>
-            <h1>Hi, {{ user.username }}</h1>
+            <h1>Hi, {{ user.profile.first_name|default:user.username }}</h1>
             <p class="subtitle">Ready to give some scrap a second life?</p>
         </div>
 

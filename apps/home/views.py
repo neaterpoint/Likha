@@ -150,7 +150,11 @@ def history_delete_view(request, scan_id):
 @user_passes_test(lambda user: user.is_active and user.is_staff)
 def scan_activity_view(request):
     """Give staff a private overview of scan activity and the ORM SQL behind it."""
-    joined_scans = ScanHistory.objects.select_related('user').order_by('-scanned_at')
+    joined_scans = (
+        ScanHistory.objects.select_related('user')
+        .only('scan_id', 'user_id', 'item_name', 'is_recyclable', 'scanned_at', 'user__username')
+        .order_by('-scanned_at')
+    )
 
     scans_by_user = ScanHistory.objects.order_by().values('user_id')
     latest_scan = (
@@ -158,7 +162,7 @@ def scan_activity_view(request):
         .order_by('-scanned_at', '-scan_id')
     )
     accounts_with_scans = (
-        User.objects.filter(pk__in=Subquery(scans_by_user))
+        User.objects.only('id', 'username').filter(pk__in=Subquery(scans_by_user))
         .annotate(
             scan_count=Count('scans'),
             latest_scan_at=Subquery(latest_scan.values('scanned_at')[:1]),
